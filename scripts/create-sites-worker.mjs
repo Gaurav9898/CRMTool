@@ -24,6 +24,7 @@ async function collectFiles() {
   const files = [];
   files.push('/index.html');
   files.push('/strongher-logo.png');
+  files.push('/strongher-invoice-letterhead.jpg');
 
   const assetNames = await readdir(assetsDir);
   for (const assetName of assetNames) {
@@ -67,7 +68,7 @@ async function createWorker() {
 `    const pathname = url.pathname === '/' ? '/index.html' : url.pathname;\n` +
 `    const file = files[pathname] || files['/index.html'];\n` +
 `    const isHashedAsset = pathname.startsWith('/assets/');\n` +
-`    const isImage = pathname.endsWith('.png');\n` +
+`    const isImage = /\\.(png|jpe?g|webp|svg|ico)$/i.test(pathname);\n` +
 `    const cacheControl = isHashedAsset\n` +
 `      ? 'public, max-age=31536000, immutable'\n` +
 `      : isImage\n` +

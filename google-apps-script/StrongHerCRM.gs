@@ -5,6 +5,7 @@ const CONFIG = {
   invoiceFolderId: '17rULGT6_AlXiy8u2zTvctmcBUODiskoY',
   expenseFolderId: '1eCWxjdT2j4bJc_hiK8r4nfk3pjM8MZPh',
   logoUrl: 'https://strongher-crm-tool.pages.dev/strongher-logo.png?v=2',
+  invoiceTemplateUrl: 'https://strongher-crm-tool.pages.dev/strongher-invoice-letterhead.jpg',
   businessName: 'StrongHer By Seema',
   businessEmail: 'strongherseema@gmail.com',
   businessPhone: '+91 98296 39773',
@@ -256,6 +257,7 @@ function authorizeStrongHerCRM() {
   invoiceAuthFile.setTrashed(true);
   expenseAuthFile.setTrashed(true);
   UrlFetchApp.fetch(CONFIG.logoUrl, { muteHttpExceptions: true });
+  UrlFetchApp.fetch(CONFIG.invoiceTemplateUrl, { muteHttpExceptions: true });
 
   return [
     `CRM sheet: ${crmSpreadsheet.getName()}`,
@@ -572,7 +574,7 @@ function invoiceHtml_(invoice) {
   const validUntil = formatInvoiceDate_(invoice.validUntil);
   const discountLabel = invoice.discountLabel || '-';
   const taxLabel = Number(invoice.taxRate || 0) > 0 ? `${invoice.taxRate}%` : 'NA';
-  const logoUrl = logoDataUri_();
+  const letterheadUrl = invoiceTemplateDataUri_();
   const paid = Number(invoice.paid || 0);
   const balance = Math.max(Number(invoice.total || 0) - paid, 0);
 
@@ -581,62 +583,62 @@ function invoiceHtml_(invoice) {
   <head>
     <meta charset="UTF-8">
     <style>
-      body { margin: 0; padding: 44px 48px; color: #14110f; background: #f7f6f3; font-family: Arial, Helvetica, sans-serif; font-size: 12px; }
-      .page { max-width: 720px; margin: 0 auto; position: relative; overflow: hidden; }
-      .content { position: relative; z-index: 1; }
-      .watermark { position: absolute; top: 168px; left: 50%; transform: translateX(-50%); width: 420px; height: 420px; opacity: 0.045; z-index: 0; text-align: center; }
-      .watermark img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
-      .rule { height: 1px; background: #292524; margin: 0 0 14px; opacity: 0.7; }
-      .header { display: flex; align-items: center; justify-content: space-between; min-height: 146px; padding-bottom: 14px; border-bottom: 1px solid #292524; }
-      .invoice-title { letter-spacing: 7px; font-size: 24px; }
-      .brand { display: flex; align-items: center; justify-content: flex-end; text-align: right; }
-      .brand img { width: 138px; height: 138px; object-fit: contain; border-radius: 16px; background: #fff; }
-      .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 42px; margin-top: 28px; }
-      .meta p { margin: 0 0 8px; letter-spacing: 2px; text-transform: uppercase; }
-      .meta strong { font-weight: 600; }
-      .client-lines { line-height: 1.7; margin-top: 8px; }
-      .items { width: 100%; border-collapse: collapse; margin-top: 34px; border-top: 1px solid #292524; border-bottom: 1px solid #292524; }
-      .items th { padding: 13px 10px; border-bottom: 1px solid #292524; letter-spacing: 1px; font-size: 11px; text-transform: uppercase; font-weight: 500; }
-      .items td { padding: 20px 10px 30px; text-align: center; vertical-align: top; line-height: 1.35; }
-      .description { width: 36%; }
-      .validity { display: block; margin-top: 18px; font-size: 11px; }
-      .totals { display: grid; grid-template-columns: 1fr 210px; gap: 28px; margin-top: 34px; min-height: 210px; }
-      .thanks-stamp { align-self: end; width: 176px; height: 176px; margin-left: 4px; border: 14px solid #f1ebe8; border-radius: 44% 56% 47% 53% / 55% 43% 57% 45%; background: #fffaf7; display: table; text-align: center; color: #050505; }
-      .thanks-stamp div { display: table-cell; vertical-align: middle; font-size: 44px; line-height: 0.96; font-weight: 300; }
-      .summary { display: grid; gap: 14px; align-content: start; }
-      .summary div { display: flex; justify-content: space-between; gap: 18px; }
+      @page { size: A4 portrait; margin: 0; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; width: 210mm; background: #ffffff; color: #181414; font-family: Arial, Helvetica, sans-serif; font-size: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .page { position: relative; width: 210mm; height: 296.5mm; overflow: hidden; background: #ffffff; page-break-after: avoid; }
+      .letterhead-bg { position: absolute; top: 0; left: 0; width: 210mm; height: 296.5mm; z-index: 0; display: block; }
+      .content { position: relative; z-index: 1; width: 210mm; height: 296.5mm; padding: 14mm 15mm 32mm; display: flex; flex-direction: column; }
+      .header { height: 36mm; padding-left: 62mm; padding-bottom: 10px; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; border-bottom: 1.5px solid #d67171; }
+      .invoice-title { letter-spacing: 7px; margin-right: -7px; font-size: 26px; font-weight: 600; color: #181414; line-height: 1; }
+      .invoice-number { margin-top: 7px; letter-spacing: 2px; margin-right: -2px; font-size: 11px; color: #b85d5d; text-transform: uppercase; font-weight: 600; }
+      .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 8mm; }
+      .meta p { margin: 0 0 7px; letter-spacing: 1.6px; text-transform: uppercase; font-size: 11px; color: #4a4040; }
+      .meta strong { font-weight: 600; color: #181414; }
+      .meta-right { text-align: right; }
+      .client-name { font-size: 14px; font-weight: 700; color: #181414; margin-bottom: 4px; }
+      .client-lines { line-height: 1.65; margin-top: 6px; color: #2b2424; }
+      .items { width: 100%; border-collapse: collapse; margin-top: 9mm; border-top: 1.5px solid #181414; border-bottom: 1.5px solid #181414; }
+      .items th { padding: 12px 10px; border-bottom: 1px solid #d67171; background: rgba(214, 113, 113, 0.08); letter-spacing: 1.2px; font-size: 11px; text-transform: uppercase; font-weight: 600; color: #181414; text-align: right; }
+      .items th.description { text-align: left; }
+      .items td { padding: 18px 10px 24px; text-align: right; vertical-align: top; line-height: 1.45; color: #181414; }
+      .items td.description { text-align: left; width: 42%; }
+      .validity { display: block; margin-top: 14px; font-size: 11px; color: #57534e; }
+      .totals { display: grid; grid-template-columns: 1fr 228px; gap: 28px; margin-top: 9mm; min-height: 176px; align-items: end; }
+      .thanks-stamp { width: 154px; height: 154px; margin-left: 4px; border: 12px solid rgba(214, 113, 113, 0.16); border-radius: 44% 56% 47% 53% / 55% 43% 57% 45%; background: rgba(255, 250, 249, 0.72); display: table; text-align: center; color: #181414; }
+      .thanks-stamp div { display: table-cell; vertical-align: middle; font-size: 38px; line-height: 0.98; font-weight: 300; }
+      .summary { display: grid; gap: 11px; align-content: start; }
+      .summary div { display: flex; justify-content: space-between; gap: 18px; align-items: baseline; }
+      .summary .total-line { padding: 8px 0; border-top: 1px solid #d67171; border-bottom: 1px solid #d67171; }
       .summary .total-line span { font-weight: 700; }
-      .summary strong { font-size: 14px; }
-      .footer { display: grid; grid-template-columns: 1fr 210px; gap: 28px; margin-top: 24px; }
-      .signature { align-self: end; line-height: 1.9; }
-      .signature strong { display: inline-block; margin-bottom: 16px; text-decoration: underline; font-weight: 500; }
-      .note { color: #57534e; font-size: 11px; line-height: 1.5; }
+      .summary .total-line strong { font-size: 15px; color: #181414; }
+      .summary strong { font-size: 13px; }
+      .footer { display: grid; grid-template-columns: 1fr 228px; gap: 28px; margin-top: auto; padding-top: 10mm; }
+      .signature { align-self: end; text-align: right; line-height: 1.75; color: #2b2424; }
+      .signature strong { display: inline-block; margin-bottom: 10px; border-bottom: 1px solid #d67171; padding-bottom: 2px; font-weight: 600; color: #181414; }
+      .note { align-self: end; color: #57534e; font-size: 11px; line-height: 1.55; }
     </style>
   </head>
   <body>
     <main class="page">
-      <div class="watermark"><img src="${escapeHtml_(logoUrl)}" alt=""></div>
+      ${letterheadUrl ? `<img class="letterhead-bg" src="${escapeHtml_(letterheadUrl)}" alt="">` : ''}
       <div class="content">
-        <div class="rule"></div>
         <section class="header">
           <div class="invoice-title">INVOICE</div>
-          <div class="brand">
-            <img src="${escapeHtml_(logoUrl)}" alt="StrongHer logo">
-          </div>
+          <div class="invoice-number">NO. ${escapeHtml_(invoice.id)}</div>
         </section>
 
         <section class="meta">
           <div>
-            <p>NO. <strong>${escapeHtml_(invoice.id)}</strong></p>
-            <p>INVOICE TO:</p>
+            <p>INVOICE TO</p>
             <div class="client-lines">
-              ${escapeHtml_(invoice.client)}<br>
-              ${escapeHtml_(invoice.clientPhone || '')}<br>
-              ${escapeHtml_(invoice.clientEmail || '')}<br>
+              <div class="client-name">${escapeHtml_(invoice.client)}</div>
+              ${invoice.clientPhone ? `${escapeHtml_(invoice.clientPhone)}<br>` : ''}
+              ${invoice.clientEmail ? `${escapeHtml_(invoice.clientEmail)}<br>` : ''}
               ${lineBreaks_(invoice.billingAddress || '')}
             </div>
           </div>
-          <div>
+          <div class="meta-right">
             <p>INVOICE DATE : <strong>${invoiceDate}</strong></p>
             <p>PAYMENT STATUS : <strong>${escapeHtml_(invoice.status || 'Pending')}</strong></p>
             ${paymentDate ? `<p>PAYMENT DATE : <strong>${paymentDate}</strong></p>` : ''}
@@ -658,10 +660,10 @@ function invoiceHtml_(invoice) {
             <tr>
               <td class="description">
                 ${escapeHtml_(invoice.description || invoice.program || 'StrongHer coaching package')}
-                ${validFrom || validUntil ? `<span class="validity">Validity:<br>${validFrom || '-'} - ${validUntil || '-'}</span>` : ''}
+                ${validFrom || validUntil ? `<span class="validity">Validity: ${validFrom || '-'} - ${validUntil || '-'}</span>` : ''}
               </td>
               <td>${formatCurrency_(invoice.amount)}</td>
-              <td>${escapeHtml_(discountLabel)}<br>${Number(invoice.discountAmount || 0) ? formatCurrency_(invoice.discountAmount) : ''}</td>
+              <td>${escapeHtml_(discountLabel)}${Number(invoice.discountAmount || 0) ? `<br>${formatCurrency_(invoice.discountAmount)}` : ''}</td>
               <td>${formatCurrency_(invoice.subtotal)}</td>
             </tr>
           </tbody>
@@ -671,7 +673,7 @@ function invoiceHtml_(invoice) {
           <div class="thanks-stamp"><div>Thank<br>you</div></div>
           <div class="summary">
             <div><span>Sub-total :</span><strong>${formatCurrency_(invoice.subtotal)}</strong></div>
-            <div><span>taxes :</span><strong>${taxLabel}${Number(invoice.taxAmount || 0) ? ` / ${formatCurrency_(invoice.taxAmount)}` : ''}</strong></div>
+            <div><span>Taxes :</span><strong>${taxLabel}${Number(invoice.taxAmount || 0) ? ` / ${formatCurrency_(invoice.taxAmount)}` : ''}</strong></div>
             <div class="total-line"><span>Total :</span><strong>${formatCurrency_(invoice.total)}</strong></div>
             <div><span>Paid :</span><strong>${formatCurrency_(invoice.paid)}</strong></div>
             <div><span>Balance Due :</span><strong>${formatCurrency_(balance)}</strong></div>
@@ -692,17 +694,29 @@ function invoiceHtml_(invoice) {
 </html>`;
 }
 
-function logoDataUri_() {
+function imageDataUri_(url) {
   try {
-    const response = UrlFetchApp.fetch(CONFIG.logoUrl, { muteHttpExceptions: true });
+    const response = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
     if (response.getResponseCode() < 200 || response.getResponseCode() >= 300) {
-      return CONFIG.logoUrl;
+      return url;
     }
     const blob = response.getBlob();
-    return `data:${blob.getContentType()};base64,${Utilities.base64Encode(blob.getBytes())}`;
+    const contentType = String(blob.getContentType() || '');
+    if (contentType.indexOf('image/') !== 0) {
+      return url;
+    }
+    return `data:${contentType};base64,${Utilities.base64Encode(blob.getBytes())}`;
   } catch (error) {
-    return CONFIG.logoUrl;
+    return url;
   }
+}
+
+function logoDataUri_() {
+  return imageDataUri_(CONFIG.logoUrl);
+}
+
+function invoiceTemplateDataUri_() {
+  return imageDataUri_(CONFIG.invoiceTemplateUrl);
 }
 
 function formatInvoiceDate_(value) {
