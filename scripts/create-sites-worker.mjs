@@ -66,11 +66,17 @@ async function createWorker() {
 `    const url = new URL(request.url);\n` +
 `    const pathname = url.pathname === '/' ? '/index.html' : url.pathname;\n` +
 `    const file = files[pathname] || files['/index.html'];\n` +
-`    const isAsset = pathname.startsWith('/assets/') || pathname.endsWith('.png');\n` +
+`    const isHashedAsset = pathname.startsWith('/assets/');\n` +
+`    const isImage = pathname.endsWith('.png');\n` +
+`    const cacheControl = isHashedAsset\n` +
+`      ? 'public, max-age=31536000, immutable'\n` +
+`      : isImage\n` +
+`        ? 'public, max-age=3600'\n` +
+`        : 'no-cache';\n` +
 `    return new Response(file.encoding === 'base64' ? decodeBase64(file.body) : file.body, {\n` +
 `      headers: {\n` +
 `        'content-type': file.type,\n` +
-`        'cache-control': isAsset ? 'public, max-age=31536000, immutable' : 'no-cache'\n` +
+`        'cache-control': cacheControl\n` +
 `      }\n` +
 `    });\n` +
 `  }\n` +

@@ -1040,7 +1040,7 @@ function App() {
       <aside className="sidebar">
         <div className="sidebar-head">
           <div className="brand-lockup">
-            <img src="/strongher-logo.png" alt="StrongHer" />
+            <img src="/strongher-logo.png?v=2" alt="StrongHer" />
             <div>
               <strong>StrongHer</strong>
               <span>CRM Studio</span>

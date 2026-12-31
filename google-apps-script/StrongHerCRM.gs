@@ -4,7 +4,7 @@ const CONFIG = {
   enquirySheetNames: ['Form Response 1', 'Form Responses 1', 'Form_Responses'],
   invoiceFolderId: '17rULGT6_AlXiy8u2zTvctmcBUODiskoY',
   expenseFolderId: '1eCWxjdT2j4bJc_hiK8r4nfk3pjM8MZPh',
-  logoUrl: 'https://strongher-crm-tool.pages.dev/strongher-logo.png',
+  logoUrl: 'https://strongher-crm-tool.pages.dev/strongher-logo.png?v=2',
   businessName: 'StrongHer By Seema',
   businessEmail: 'strongherseema@gmail.com',
   businessPhone: '+91 98296 39773',
@@ -585,7 +585,7 @@ function invoiceHtml_(invoice) {
       .page { max-width: 720px; margin: 0 auto; position: relative; overflow: hidden; }
       .content { position: relative; z-index: 1; }
       .watermark { position: absolute; top: 168px; left: 50%; transform: translateX(-50%); width: 420px; height: 420px; opacity: 0.045; z-index: 0; text-align: center; }
-      .watermark img { width: 100%; height: 100%; object-fit: contain; }
+      .watermark img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
       .rule { height: 1px; background: #292524; margin: 0 0 14px; opacity: 0.7; }
       .header { display: flex; align-items: center; justify-content: space-between; min-height: 146px; padding-bottom: 14px; border-bottom: 1px solid #292524; }
       .invoice-title { letter-spacing: 7px; font-size: 24px; }
